@@ -127,6 +127,15 @@
     });
   });
 
+  async function assetExists(path) {
+    try {
+      var resp = await fetch(path, { method: "HEAD", cache: "no-store" });
+      return resp.ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
   async function loadReleaseConfig() {
     var desc = document.getElementById("release-desc");
     var actions = document.getElementById("release-actions");
@@ -135,31 +144,82 @@
     var btnFirefox = document.getElementById("btn-dl-firefox");
     var btnOpenReleases = document.getElementById("btn-open-releases");
 
+    var chromiumUrl = "";
+    var firefoxUrl = "";
+    var releaseUrl = "";
+
     try {
       var resp = await fetch("/api/public-config", { cache: "no-store" });
-      if (!resp.ok) throw new Error("HTTP " + resp.status);
-      var cfg = await resp.json();
-      var releaseUrl = String((cfg && cfg.release_url) || "").trim();
-
-      if (releaseUrl && isSafeHttpUrl(releaseUrl)) {
-        var base = releaseUrl.replace(/\/+$/, "");
-        if (desc) {
-          desc.textContent = "点击下方按钮从配置的 Release 地址获取通用无密钥扩展包，安装后填入上方服务器地址即可。";
+      if (resp.ok) {
+        var cfg = await resp.json();
+        if (cfg) {
+          if (isSafeHttpUrl(cfg.chromium_zip_url)) chromiumUrl = cfg.chromium_zip_url.trim();
+          if (isSafeHttpUrl(cfg.firefox_xpi_url)) firefoxUrl = cfg.firefox_xpi_url.trim();
+          if (isSafeHttpUrl(cfg.release_url)) releaseUrl = cfg.release_url.trim();
         }
-        if (/\/releases$/i.test(base)) {
-          btnChromium.href = base + "/latest/download/favrelay-chromium.zip";
-          btnFirefox.href = base + "/latest/download/favrelay-firefox.xpi";
-          btnOpenReleases.href = base;
-        } else {
-          btnChromium.href = base;
-          btnFirefox.href = base;
-          btnOpenReleases.href = base;
-        }
-        actions.classList.remove("hidden");
-        return;
       }
     } catch (e) {
-      // fall through to local build guidance
+      // ignore public-config errors
+    }
+
+    var localZip = "/download/files/favrelay-chromium.zip";
+    var localXpi = "/download/files/favrelay-firefox.xpi";
+    if (!chromiumUrl && (await assetExists(localZip))) {
+      chromiumUrl = localZip;
+    }
+    if (!firefoxUrl && (await assetExists(localXpi))) {
+      firefoxUrl = localXpi;
+    }
+
+    if (!chromiumUrl && releaseUrl && /\/releases$/i.test(releaseUrl.replace(/\/+$/, ""))) {
+      var base = releaseUrl.replace(/\/+$/, "");
+      chromiumUrl = base + "/latest/download/favrelay-chromium.zip";
+      firefoxUrl = firefoxUrl || (base + "/latest/download/favrelay-firefox.xpi");
+    }
+
+    var hasAnyAction = false;
+    if (chromiumUrl) {
+      btnChromium.href = chromiumUrl;
+      btnChromium.setAttribute("download", "favrelay-chromium.zip");
+      if (/^https?:\/\//i.test(chromiumUrl)) {
+        btnChromium.target = "_blank";
+      } else {
+        btnChromium.removeAttribute("target");
+      }
+      btnChromium.classList.remove("hidden");
+      hasAnyAction = true;
+    } else {
+      btnChromium.classList.add("hidden");
+    }
+
+    if (firefoxUrl) {
+      btnFirefox.href = firefoxUrl;
+      btnFirefox.setAttribute("download", "favrelay-firefox.xpi");
+      if (/^https?:\/\//i.test(firefoxUrl)) {
+        btnFirefox.target = "_blank";
+      } else {
+        btnFirefox.removeAttribute("target");
+      }
+      btnFirefox.classList.remove("hidden");
+      hasAnyAction = true;
+    } else {
+      btnFirefox.classList.add("hidden");
+    }
+
+    if (releaseUrl) {
+      btnOpenReleases.href = releaseUrl;
+      btnOpenReleases.classList.remove("hidden");
+      hasAnyAction = true;
+    } else {
+      btnOpenReleases.classList.add("hidden");
+    }
+
+    if (hasAnyAction) {
+      if (desc) {
+        desc.textContent = "点击下方按钮下载通用无密钥扩展包，安装后填入上方服务器地址即可开始同步。";
+      }
+      actions.classList.remove("hidden");
+      return;
     }
 
     if (desc) {

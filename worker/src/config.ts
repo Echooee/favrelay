@@ -15,6 +15,8 @@ export interface Env {
   RATE_LIMIT_REGISTER_WINDOW_SECONDS?: string;
   RATE_LIMIT_SALT?: string;
   RELEASE_URL?: string;
+  CHROMIUM_ZIP_URL?: string;
+  FIREFOX_XPI_URL?: string;
 }
 
 export interface AppConfig {
@@ -32,6 +34,8 @@ export interface AppConfig {
   rateLimitRegisterWindowSeconds: number;
   rateLimitSalt: string;
   releaseUrl: string;
+  chromiumZipUrl: string;
+  firefoxXpiUrl: string;
 }
 
 function parseBool(raw: string | undefined, fallback: boolean): boolean {
@@ -80,5 +84,7 @@ export function parseConfig(env: Env): AppConfig {
     ),
     rateLimitSalt: String(env.RATE_LIMIT_SALT ?? "").trim() || "favrelay-rl-default-salt",
     releaseUrl: String(env.RELEASE_URL ?? "").trim(),
+    chromiumZipUrl: String(env.CHROMIUM_ZIP_URL ?? "").trim(),
+    firefoxXpiUrl: String(env.FIREFOX_XPI_URL ?? "").trim(),
   };
 }

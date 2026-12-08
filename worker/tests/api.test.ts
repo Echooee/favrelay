@@ -18,6 +18,14 @@ describe("FavRelay Worker Core API & Static Assets", () => {
       version: "1.0.0",
     });
 
+    const healthzResp = await SELF.fetch("https://sync.example.com/healthz");
+    expect(healthzResp.status).toBe(200);
+    expect(await healthzResp.json()).toEqual({
+      ok: true,
+      service: "favrelay",
+      version: "1.0.0",
+    });
+
     const cfgResp = await SELF.fetch("https://sync.example.com/api/public-config");
     expect(cfgResp.status).toBe(200);
     const cfg = await cfgResp.json();
@@ -25,6 +33,8 @@ describe("FavRelay Worker Core API & Static Assets", () => {
       allow_registration: true,
       invite_required: false,
       release_url: "",
+      chromium_zip_url: "",
+      firefox_xpi_url: "",
       version: "1.0.0",
     });
   });
