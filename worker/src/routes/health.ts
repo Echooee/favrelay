@@ -20,9 +20,7 @@ healthRoutes.get("/api/public-config", (c) => {
   return c.json({
     allow_registration: config.allowRegistration,
     invite_required: Boolean(config.inviteCode),
-    release_url: config.releaseUrl,
-    chromium_zip_url: config.chromiumZipUrl,
-    firefox_xpi_url: config.firefoxXpiUrl,
+    extension_releases_url: config.extensionReleasesUrl,
     version: "1.0.0",
   });
 });

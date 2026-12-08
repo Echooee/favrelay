@@ -31,7 +31,6 @@ app.route("/", profileRoutes);
 
 app.get("/", (c) => c.redirect("/web/", 302));
 app.get("/web", (c) => c.redirect("/web/", 302));
-app.get("/download", (c) => c.redirect("/download/", 302));
 
 app.all("/api/*", (c) => c.json({ detail: "接口不存在" }, 404));
 

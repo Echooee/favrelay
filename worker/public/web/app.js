@@ -36,11 +36,13 @@
     authInviteWrap: document.getElementById("auth-invite-wrap"),
     authInvite: document.getElementById("auth-invite"),
     authSubmit: document.getElementById("auth-submit"),
+    authExtLink: document.getElementById("auth-ext-link"),
     profileSelect: document.getElementById("profile-select"),
     avatarBtn: document.getElementById("avatar-btn"),
     userMenu: document.getElementById("user-menu"),
     userMenuName: document.getElementById("user-menu-name"),
     menuChangePwd: document.getElementById("menu-change-pwd"),
+    menuExtLink: document.getElementById("menu-ext-link"),
     menuLogout: document.getElementById("menu-logout"),
     searchInput: document.getElementById("search-input"),
     searchClear: document.getElementById("search-clear"),
@@ -517,14 +519,29 @@
     }
   }
 
+  function applyExtensionReleaseLinks(rawUrl) {
+    var safeUrl = isSafeHttpUrl(rawUrl) ? String(rawUrl).trim() : "";
+    [el.authExtLink, el.menuExtLink].forEach(function (linkEl) {
+      if (!linkEl) return;
+      if (safeUrl) {
+        linkEl.href = safeUrl;
+        linkEl.classList.remove("hidden");
+      } else {
+        linkEl.href = "#";
+        linkEl.classList.add("hidden");
+      }
+    });
+  }
+
   async function bootstrap() {
     try {
-      var cfg = await apiFetch("/api/auth/config");
+      var cfg = await apiFetch("/api/public-config");
       state.allowRegistration = Boolean(cfg.allow_registration);
       state.inviteRequired = Boolean(cfg.invite_required);
       el.authTabReg.classList.toggle("hidden", !state.allowRegistration);
+      applyExtensionReleaseLinks(cfg.extension_releases_url);
     } catch (e) {
-      // ignore config probe errors
+      applyExtensionReleaseLinks("");
     }
 
     try {

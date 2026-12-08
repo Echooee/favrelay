@@ -27,5 +27,8 @@ test("extension popup UI avoids innerHTML, inline styles, and javascript: links"
   assert.equal(/\binnerHTML\b/.test(bgJs), false);
   assert.equal(/\bjavascript:/i.test(popupHtml), false);
   assert.equal(/\bstyle="/i.test(popupHtml), false);
+  assert.equal(popupHtml.includes("/download/"), false);
+  assert.equal(popupJs.includes("/download/"), false);
+  assert.equal(bgJs.includes("/download/"), false);
   assert.ok(popupHtml.includes('id="auth-server-url"'));
 });

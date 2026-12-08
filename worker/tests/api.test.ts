@@ -32,11 +32,20 @@ describe("FavRelay Worker Core API & Static Assets", () => {
     expect(cfg).toEqual({
       allow_registration: true,
       invite_required: false,
-      release_url: "",
-      chromium_zip_url: "",
-      firefox_xpi_url: "",
+      extension_releases_url: "",
       version: "1.0.0",
     });
+
+    const rootResp = await SELF.fetch("https://sync.example.com/", { redirect: "manual" });
+    expect(rootResp.status).toBe(302);
+    expect(rootResp.headers.get("location")).toBe("/web/");
+
+    const downloadResp = await SELF.fetch("https://sync.example.com/download/");
+    expect(downloadResp.status).toBe(404);
+    const downloadFileResp = await SELF.fetch(
+      "https://sync.example.com/download/files/favrelay-chromium.zip"
+    );
+    expect(downloadFileResp.status).toBe(404);
   });
 
   it("supports register, login, me, logout, and revokes all sessions on password change", async () => {
@@ -269,15 +278,8 @@ describe("FavRelay Worker Core API & Static Assets", () => {
     expect(res3.status).toBe(403);
   });
 
-  it("serves static /web/ and /download/ assets cleanly without inline script or style", async () => {
-    const paths = [
-      "/web/",
-      "/web/styles.css",
-      "/web/app.js",
-      "/download/",
-      "/download/styles.css",
-      "/download/app.js",
-    ];
+  it("serves static /web/ assets cleanly without inline script, style, or /download/ coupling", async () => {
+    const paths = ["/web/", "/web/styles.css", "/web/app.js"];
     for (const p of paths) {
       const resp = await SELF.fetch(`https://sync.example.com${p}`);
       expect(resp.status).toBe(200);
@@ -289,10 +291,8 @@ describe("FavRelay Worker Core API & Static Assets", () => {
     }
 
     const webHtml = await (await SELF.fetch("https://sync.example.com/web/")).text();
-    const downloadHtml = await (await SELF.fetch("https://sync.example.com/download/")).text();
     expect(webHtml).not.toMatch(/<style[\s>]/i);
-    expect(downloadHtml).not.toMatch(/<style[\s>]/i);
     expect(webHtml).not.toMatch(/<script(?![^>]*\bsrc=)[^>]*>/i);
-    expect(downloadHtml).not.toMatch(/<script(?![^>]*\bsrc=)[^>]*>/i);
+    expect(webHtml).not.toContain("/download/");
   });
 });

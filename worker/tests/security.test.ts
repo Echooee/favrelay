@@ -413,7 +413,7 @@ describe("FavRelay Security Verification Suite", () => {
     expect(countRow?.cnt).toBe(1);
   });
 
-  it("never leaks stack traces or SQL details on unexpected 500 errors and checks /download/ config", async () => {
+  it("never leaks stack traces or SQL details on unexpected 500 errors and sanitizes EXTENSION_RELEASES_URL", async () => {
     const brokenDb = {
       prepare() {
         throw new Error("SQLITE_ERROR: secret table details at /internal/path.ts:42");
@@ -432,14 +432,24 @@ describe("FavRelay Security Verification Suite", () => {
     expect(bodyText).not.toContain("/internal/path.ts");
     expect(JSON.parse(bodyText)).toEqual({ detail: "服务器内部错误" });
 
-    // Dynamic RELEASE_URL reflected via /api/public-config without hardcoding in /download/
+    // Valid https EXTENSION_RELEASES_URL is exposed via /api/public-config
     const cfgRes = await app.fetch(new Request("https://sync.example.com/api/public-config"), {
       ...env,
-      RELEASE_URL: "https://github.com/example/favrelay/releases",
+      EXTENSION_RELEASES_URL: "https://github.com/example/favrelay/releases",
     });
     expect(cfgRes.status).toBe(200);
     expect(await cfgRes.json()).toMatchObject({
-      release_url: "https://github.com/example/favrelay/releases",
+      extension_releases_url: "https://github.com/example/favrelay/releases",
+    });
+
+    // Unsafe javascript: EXTENSION_RELEASES_URL is stripped to empty string
+    const badCfgRes = await app.fetch(new Request("https://sync.example.com/api/public-config"), {
+      ...env,
+      EXTENSION_RELEASES_URL: "javascript:alert(1)",
+    });
+    expect(badCfgRes.status).toBe(200);
+    expect(await badCfgRes.json()).toMatchObject({
+      extension_releases_url: "",
     });
   });
 });

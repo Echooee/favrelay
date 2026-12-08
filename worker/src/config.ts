@@ -14,9 +14,7 @@ export interface Env {
   RATE_LIMIT_REGISTER_MAX?: string;
   RATE_LIMIT_REGISTER_WINDOW_SECONDS?: string;
   RATE_LIMIT_SALT?: string;
-  RELEASE_URL?: string;
-  CHROMIUM_ZIP_URL?: string;
-  FIREFOX_XPI_URL?: string;
+  EXTENSION_RELEASES_URL?: string;
 }
 
 export interface AppConfig {
@@ -33,9 +31,7 @@ export interface AppConfig {
   rateLimitRegisterMax: number;
   rateLimitRegisterWindowSeconds: number;
   rateLimitSalt: string;
-  releaseUrl: string;
-  chromiumZipUrl: string;
-  firefoxXpiUrl: string;
+  extensionReleasesUrl: string;
 }
 
 function parseBool(raw: string | undefined, fallback: boolean): boolean {
@@ -56,6 +52,17 @@ function parseBoundedInt(
   const parsed = Number.parseInt(raw, 10);
   if (!Number.isFinite(parsed)) return fallback;
   return Math.min(max, Math.max(min, parsed));
+}
+
+function parseSafeHttpUrl(raw: string | undefined): string {
+  const trimmed = String(raw ?? "").trim();
+  if (!trimmed) return "";
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "http:" || parsed.protocol === "https:" ? trimmed : "";
+  } catch {
+    return "";
+  }
 }
 
 export function parseConfig(env: Env): AppConfig {
@@ -83,8 +90,6 @@ export function parseConfig(env: Env): AppConfig {
       86400
     ),
     rateLimitSalt: String(env.RATE_LIMIT_SALT ?? "").trim() || "favrelay-rl-default-salt",
-    releaseUrl: String(env.RELEASE_URL ?? "").trim(),
-    chromiumZipUrl: String(env.CHROMIUM_ZIP_URL ?? "").trim(),
-    firefoxXpiUrl: String(env.FIREFOX_XPI_URL ?? "").trim(),
+    extensionReleasesUrl: parseSafeHttpUrl(env.EXTENSION_RELEASES_URL),
   };
 }

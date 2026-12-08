@@ -104,6 +104,11 @@ function main() {
     }
   }
 
+  // Verify server does not host extension archives under worker/public/download
+  if (fs.existsSync(path.join(ROOT_DIR, "worker/public/download"))) {
+    errors.push("worker/public/download must not exist in decoupled architecture");
+  }
+
   // Verify extension manifest template has no hardcoded host_permissions
   const manifestPath = path.join(ROOT_DIR, "extension/src/manifest.template.json");
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
