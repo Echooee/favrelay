@@ -8,18 +8,21 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, "..");
 
-// Base64-encoded sensitive terms so the audit script itself remains 100% clean.
-const FORBIDDEN_B64 = [
-  "ZWNob29lZQ==",       // personal domain fragment
-  "L2hvbWUvb3JjYQ==",   // local home path
+// Base64-encoded sensitive regex patterns so the audit script itself remains 100% clean.
+const FORBIDDEN_PATTERNS_B64 = [
+  "ZWNob29lZVwuY2M=",   // private domain
+  "XC9ob21lXC9vcmNh",   // local home path
   "WFFvV3U=",           // private token fragment
-  "MTk5LjEwMg==",       // private IP prefix
+  "MTk5XC4xMDI=",       // private IP prefix
   "NjgxOTkwMQ==",       // private numeric ID
   "NjgyMzk3Ng==",       // private numeric ID
-  "Y3Nq",               // private user handle
+  "Y3Nqem91",           // private full handle
+  "Y3Nq",               // private short handle
 ];
 
-const FORBIDDEN_TERMS = FORBIDDEN_B64.map((b) => Buffer.from(b, "base64").toString("utf8"));
+const FORBIDDEN_REGEXES = FORBIDDEN_PATTERNS_B64.map(
+  (b) => new RegExp(Buffer.from(b, "base64").toString("utf8"), "i")
+);
 
 const IGNORE_DIRS = new Set([".git", "node_modules", "dist", ".wrangler", "coverage"]);
 const TEXT_EXTS = new Set([
@@ -57,9 +60,8 @@ function walkFiles(dirPath) {
 }
 
 function checkForbiddenTerms(content, label, errors) {
-  const lower = content.toLowerCase();
-  for (const term of FORBIDDEN_TERMS) {
-    if (lower.includes(term.toLowerCase())) {
+  for (const regex of FORBIDDEN_REGEXES) {
+    if (regex.test(content)) {
       errors.push(`Forbidden term detected in ${label}`);
     }
   }

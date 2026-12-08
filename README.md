@@ -2,9 +2,9 @@
 
 透明开源、服务端与扩展彻底解耦的多端书签手动同步项目（Bitwarden / Vaultwarden 模式）—— 基于 **Cloudflare Workers + D1** 自托管服务端与独立通用 **MV3 浏览器扩展**（支持 Thorium / Chrome / Edge / Firefox）。
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/your-org/favrelay)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Echooee/favrelay)
 
-> **部署前请先 Fork 本仓库**，并将上方按钮中的 `url=` 替换为你的仓库地址，或按下方「两步解耦使用流程」快速上线。
+> 点击上方按钮一键部署到你的 Cloudflare 账号（或先 Fork 到自己名下再部署），也可按下方「两步解耦部署与使用」手动上线。
 
 ---
 
@@ -78,7 +78,7 @@ favrelay/
 
 ### 第二步：安装独立通用扩展并填入自建服务器地址
 
-从 GitHub Releases 下载通用扩展包，或在本地仓库构建：
+从 [GitHub Releases](https://github.com/Echooee/favrelay/releases) 下载通用扩展包，或在本地仓库构建：
 
 ```bash
 npm run build:ext
@@ -115,7 +115,7 @@ npm run build:ext
 | `RATE_LIMIT_REGISTER_MAX` | `"5"` | 注册限流窗口内最大请求数 |
 | `RATE_LIMIT_REGISTER_WINDOW_SECONDS` | `"3600"` | 注册限流窗口（秒） |
 | `RATE_LIMIT_SALT` | 默认内置值 | 用于对客户端 IP 做 SHA-256 哈希的盐（建议用 `wrangler secret put RATE_LIMIT_SALT`） |
-| `EXTENSION_RELEASES_URL` | `""` | 可选，外部扩展发布页链接（仅 `http(s)://` 生效），非空时在 `/web/` 显示「获取浏览器扩展 ↗」外链 |
+| `EXTENSION_RELEASES_URL` | `""` | 可选，外部扩展发布页链接（如 `https://github.com/Echooee/favrelay/releases/latest`），非空时在 `/web/` 显示「获取浏览器扩展 ↗」外链 |
 
 ---
 
