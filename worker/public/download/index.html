@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>FavRelay · 浏览器扩展安装引导</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="container">
+    <header class="hero">
+      <div class="hero-top">
+        <div class="title-wrap">
+          <h1>FavRelay 扩展安装中心</h1>
+          <span class="v-badge">纯开源 · 无内置密钥 · 透明通用</span>
+        </div>
+        <span id="detect-pill" class="detect-pill">正在识别浏览器...</span>
+      </div>
+      <p class="subtitle">通用 MV3 扩展不绑定任何服务器域名或私密令牌。安装后在扩展弹窗填入下方的当前服务器地址，登录或注册个人账号即可多端同步。</p>
+
+      <div class="server-box">
+        <span class="server-label">当前同步服务器地址：</span>
+        <code id="server-origin-code" class="server-origin">-</code>
+        <button type="button" id="copy-origin-btn" class="copy-btn">复制地址</button>
+        <span id="origin-copy-toast" class="copy-toast hidden" aria-live="polite"></span>
+      </div>
+
+      <div class="hero-links">
+        <a class="web-entry-btn" href="../web/">打开在线书签页（手机 / 网页只读浏览）</a>
+      </div>
+    </header>
+
+    <section id="release-panel" class="release-panel">
+      <div class="release-hd">获取通用扩展安装包</div>
+      <div id="release-desc" class="release-desc">正在读取发布配置...</div>
+      <div id="release-actions" class="release-actions hidden">
+        <a id="btn-dl-chromium" class="btn" href="#" target="_blank" rel="noopener noreferrer">下载 Chromium / Edge 安装包 (favrelay-chromium.zip)</a>
+        <a id="btn-dl-firefox" class="btn btn-firefox" href="#" target="_blank" rel="noopener noreferrer">下载 Firefox 安装包 (favrelay-firefox.xpi)</a>
+        <a id="btn-open-releases" class="btn btn-sec" href="#" target="_blank" rel="noopener noreferrer">打开发布页</a>
+      </div>
+      <div id="local-build-tip" class="local-build-tip hidden">
+        当前实例未配置公开 <code>RELEASE_URL</code>。可前往项目 GitHub Releases 下载通用包，或在本地仓库执行 <code>npm run build:ext</code> 生成 <code>dist/favrelay-chromium.zip</code> 与 <code>dist/favrelay-firefox.xpi</code>。
+      </div>
+    </section>
+
+    <div id="cards-list" class="cards">
+      <section class="browser-card" data-browser="chromium">
+        <div class="card-header">
+          <div class="brand">
+            <span class="brand-icon icon-chromium" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="9"></circle>
+                <circle cx="12" cy="12" r="3.5"></circle>
+                <path d="M12 8.5h8.4M8.97 13.75L4.8 6.5M15.03 13.75l-4.17 7.22"></path>
+              </svg>
+            </span>
+            <div>
+              <h2 class="brand-title">Thorium / Chrome</h2>
+              <div class="brand-sub">Chromium MV3 · 解压目录加载</div>
+            </div>
+          </div>
+          <span class="current-badge">当前浏览器</span>
+        </div>
+
+        <div class="ext-url-bar">
+          <span class="ext-url-label">扩展管理页：</span>
+          <a class="ext-link" href="chrome://extensions" data-ext-url="chrome://extensions">chrome://extensions</a>
+          <button type="button" class="copy-btn" data-copy="chrome://extensions">一键复制</button>
+          <span class="copy-toast hidden" aria-live="polite"></span>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-item">
+            <span class="step-num">1</span>
+            <div>
+              <div class="step-title">获取并解压安装包</div>
+              <div class="step-desc">获取 <code>favrelay-chromium.zip</code> 并解压到长期保留的本地目录。</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <span class="step-num">2</span>
+            <div>
+              <div class="step-title">开启开发者模式</div>
+              <div class="step-desc">打开 <code>chrome://extensions</code>，启用右上角「开发者模式」。</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <span class="step-num">3</span>
+            <div>
+              <div class="step-title">加载已解压扩展</div>
+              <div class="step-desc">点击「加载已解压的扩展程序」，选择含 <code>manifest.json</code> 的目录。</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <span class="step-num">4</span>
+            <div>
+              <div class="step-title">填入服务器地址并授权</div>
+              <div class="step-desc">打开扩展弹窗填入上方服务器地址，点击登录时授权访问该域名即可。</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="browser-card" data-browser="edge">
+        <div class="card-header">
+          <div class="brand">
+            <span class="brand-icon icon-edge" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 12a8 8 0 1 0-4.2 7.05"></path>
+                <path d="M12 4c4.4 0 7.5 2.7 7.5 6.2 0 2.1-1.6 3.8-4.2 3.8H9.5"></path>
+                <path d="M9.5 14a3.5 3.5 0 1 1 3.5 3.5H7.2"></path>
+              </svg>
+            </span>
+            <div>
+              <h2 class="brand-title">Microsoft Edge</h2>
+              <div class="brand-sub">Edge MV3 · 解压目录加载</div>
+            </div>
+          </div>
+          <span class="current-badge">当前浏览器</span>
+        </div>
+
+        <div class="ext-url-bar">
+          <span class="ext-url-label">扩展管理页：</span>
+          <a class="ext-link" href="edge://extensions" data-ext-url="edge://extensions">edge://extensions</a>
+          <button type="button" class="copy-btn" data-copy="edge://extensions">一键复制</button>
+          <span class="copy-toast hidden" aria-live="polite"></span>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-item">
+            <span class="step-num">1</span>
+            <div>
+              <div class="step-title">获取并解压安装包</div>
+              <div class="step-desc">获取 <code>favrelay-chromium.zip</code> 并解压到长期保留的本地目录。</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <span class="step-num">2</span>
+            <div>
+              <div class="step-title">开启开发人员模式</div>
+              <div class="step-desc">打开 <code>edge://extensions</code>，打开左侧「开发人员模式」。</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <span class="step-num">3</span>
+            <div>
+              <div class="step-title">加载解压缩的扩展</div>
+              <div class="step-desc">点击「加载解压缩的扩展」，选中含 <code>manifest.json</code> 的目录。</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <span class="step-num">4</span>
+            <div>
+              <div class="step-title">填入服务器地址并授权</div>
+              <div class="step-desc">打开扩展弹窗填入上方服务器地址，点击登录时确认域名权限即可。</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="browser-card" data-browser="firefox">
+        <div class="card-header">
+          <div class="brand">
+            <span class="brand-icon icon-firefox" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M15.5 8.5c-1.8-1.5-4.8-1.2-6.3.7-1.6 2-1.1 5.1 1.1 6.4 2.1 1.3 5 .6 6.2-1.6"></path>
+                <path d="M17.5 6.5c1.5 1.8 2 4.3 1.2 6.6"></path>
+              </svg>
+            </span>
+            <div>
+              <h2 class="brand-title">Firefox 火狐浏览器</h2>
+              <div class="brand-sub">Firefox MV3 · 临时加载 / 签名安装与权限授权</div>
+            </div>
+          </div>
+          <span class="current-badge">当前浏览器</span>
+        </div>
+
+        <div class="ext-url-bar">
+          <span class="ext-url-label">调试加载页：</span>
+          <a class="ext-link" href="about:debugging#/runtime/this-firefox" data-ext-url="about:debugging#/runtime/this-firefox">about:debugging#/runtime/this-firefox</a>
+          <button type="button" class="copy-btn" data-copy="about:debugging#/runtime/this-firefox">一键复制</button>
+          <span class="copy-toast hidden" aria-live="polite"></span>
+        </div>
+
+        <div class="ext-url-bar">
+          <span class="ext-url-label">附加组件权限页：</span>
+          <a class="ext-link" href="about:addons" data-ext-url="about:addons">about:addons</a>
+          <button type="button" class="copy-btn" data-copy="about:addons">一键复制</button>
+          <span class="copy-toast hidden" aria-live="polite"></span>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-item">
+            <span class="step-num">1</span>
+            <div>
+              <div class="step-title">加载扩展包</div>
+              <div class="step-desc">未签名包可通过 <code>about:debugging#/runtime/this-firefox</code>「临时载入附加组件」选中 <code>favrelay-firefox.xpi</code>。</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <span class="step-num">2</span>
+            <div>
+              <div class="step-title">填入当前服务器地址</div>
+              <div class="step-desc">打开扩展弹窗，填入上方显示的 <code id="firefox-origin-hint">当前服务器地址</code> 并保存。</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <span class="step-num">3</span>
+            <div>
+              <div class="step-title">开启可选域名权限</div>
+              <div class="step-desc">若弹窗内未弹出授权确认，请前往 <code>about:addons</code> → FavRelay →「权限与数据」开启对应网站访问权限。</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <span class="step-num">4</span>
+            <div>
+              <div class="step-title">登录账号开始同步</div>
+              <div class="step-desc">权限开启后，在扩展弹窗中登录或注册个人账号即可在各浏览器间手动同步书签。</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="shared-note">
+      <strong>隐私与零硬编码承诺：</strong>通用扩展包不包含任何预设服务器地址或全局密钥。所有密码在浏览器与 Workers 之间通过 HTTPS 传输，服务端以 PBKDF2-SHA256 哈希存储，会话令牌仅以 SHA-256 摘要落库。
+    </div>
+  </main>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

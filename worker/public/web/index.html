@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="FavRelay 书签">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cpath d='M44 50l-12-8.5L20 50V18a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4z' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <title>FavRelay · 在线书签浏览</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <section id="auth-view" class="auth-shell hidden">
+    <div class="auth-card">
+      <div class="auth-hero">
+        <div class="brand-ic" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+          </svg>
+        </div>
+        <h1>FavRelay · 在线书签</h1>
+        <p>手机与网页端只读查看多端同步收藏夹</p>
+      </div>
+
+      <div class="seg" role="tablist">
+        <button id="auth-tab-login" class="on" type="button">登录</button>
+        <button id="auth-tab-reg" type="button">注册新账号</button>
+      </div>
+
+      <div id="auth-err" class="auth-err hidden" role="alert"></div>
+      <div id="auth-ok" class="auth-ok hidden" role="status"></div>
+
+      <form id="auth-form">
+        <div class="field">
+          <label for="auth-username">用户名</label>
+          <input id="auth-username" class="inp" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="3-32位字母/数字/下划线/横线" required>
+        </div>
+        <div class="field">
+          <label for="auth-password">密码</label>
+          <input id="auth-password" class="inp" type="password" autocomplete="current-password" placeholder="至少 6 位密码" required>
+        </div>
+        <div id="auth-confirm-wrap" class="field hidden">
+          <label for="auth-confirm">确认密码</label>
+          <input id="auth-confirm" class="inp" type="password" autocomplete="new-password" placeholder="再输入一次密码">
+        </div>
+        <div id="auth-invite-wrap" class="field hidden">
+          <label for="auth-invite">邀请码</label>
+          <input id="auth-invite" class="inp" type="text" autocomplete="off" placeholder="请输入注册邀请码">
+        </div>
+        <button id="auth-submit" class="btn-pri" type="submit">登录</button>
+      </form>
+
+      <div class="auth-ft">
+        <span>只读网页版 · 用户隔离</span>
+        <a href="../download/">下载浏览器扩展 →</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="app-view" class="app-shell hidden">
+    <header class="ph-top">
+      <div class="ph-row">
+        <div class="ph-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span>FavRelay</span>
+        </div>
+        <div class="ph-controls">
+          <div class="ph-sel-wrap">
+            <select id="profile-select" class="ph-sel" aria-label="选择档案"></select>
+            <span class="ph-sel-arrow">▾</span>
+          </div>
+          <button id="avatar-btn" class="avatar-btn" type="button" aria-label="账号菜单">U</button>
+          <div id="user-menu" class="user-menu hidden">
+            <div id="user-menu-name" class="user-menu-hd">@user</div>
+            <button id="menu-change-pwd" class="user-menu-item" type="button">修改密码</button>
+            <a class="user-menu-item" href="../download/">下载浏览器扩展</a>
+            <button id="menu-logout" class="user-menu-item danger" type="button">退出登录</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ph-search-wrap">
+        <span class="ph-search-ic" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+        </span>
+        <input id="search-input" class="ph-search" type="text" inputmode="search" placeholder="搜索书签标题或网址…" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+        <button id="search-clear" class="ph-search-clear hidden" type="button" aria-label="清空搜索">×</button>
+      </div>
+    </header>
+
+    <div id="root-tabs" class="ph-tabs"></div>
+    <div id="meta-strip" class="meta-strip"></div>
+    <main id="bookmarks-body" class="ph-body"></main>
+  </section>
+
+  <div id="pwd-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2 class="modal-title">修改登录密码</h2>
+      <div id="pwd-err" class="auth-err hidden"></div>
+      <form id="pwd-form">
+        <div class="field">
+          <label for="pwd-current">当前密码</label>
+          <input id="pwd-current" class="inp" type="password" autocomplete="current-password" required>
+        </div>
+        <div class="field">
+          <label for="pwd-new">新密码</label>
+          <input id="pwd-new" class="inp" type="password" autocomplete="new-password" placeholder="至少 6 位" required>
+        </div>
+        <div class="field">
+          <label for="pwd-confirm">确认新密码</label>
+          <input id="pwd-confirm" class="inp" type="password" autocomplete="new-password" required>
+        </div>
+        <div class="modal-actions">
+          <button id="pwd-cancel" class="btn-sec" type="button">取消</button>
+          <button id="pwd-save" class="btn-pri btn-pri-sm" type="submit">确认修改</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

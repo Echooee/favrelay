@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "FavRelay",
+  "version": "1.0.0",
+  "description": "透明开源的多端书签手动同步扩展，支持 Thorium、Chrome、Edge 与 Firefox。",
+  "permissions": [
+    "bookmarks",
+    "storage"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "FavRelay 书签同步",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

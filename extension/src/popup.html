@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>FavRelay 书签同步</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="pop">
+    <!-- 画面 ①：未登录（服务器配置 + 登录 / 注册） -->
+    <section id="auth-screen" class="hidden">
+      <div class="auth-hero">
+        <div class="brand-ic" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+          </svg>
+        </div>
+        <h3>FavRelay 书签同步</h3>
+        <p>连接你的 Cloudflare Workers 服务，安全多端同步</p>
+      </div>
+
+      <div class="seg" role="tablist">
+        <button id="auth-tab-login" class="on" type="button">登录</button>
+        <button id="auth-tab-reg" type="button">注册新账号</button>
+      </div>
+
+      <div class="bd">
+        <div id="auth-banner" class="banner hidden"></div>
+        <div id="auth-perm-box" class="perm-box hidden">
+          <div id="auth-perm-text" class="perm-text">需要授予扩展访问同步服务器域名的权限。</div>
+          <button id="btn-auth-grant" class="btn btn-sec perm-btn" type="button">授权访问同步服务器</button>
+        </div>
+
+        <form id="auth-form">
+          <div class="field">
+            <label for="auth-server-url">同步服务器地址</label>
+            <div class="srv-input-row">
+              <input id="auth-server-url" class="inp" type="url" autocomplete="url" placeholder="https://your-worker.workers.dev" required>
+              <button id="btn-test-server" class="btn btn-sec btn-test" type="button">测试</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="auth-username">用户名</label>
+            <input id="auth-username" class="inp" type="text" autocomplete="username" placeholder="3-32位字母/数字/下划线/横线" required>
+          </div>
+          <div class="field">
+            <label for="auth-password">密码</label>
+            <input id="auth-password" class="inp" type="password" autocomplete="current-password" placeholder="至少 6 位密码" required>
+          </div>
+          <div id="auth-confirm-wrap" class="field hidden">
+            <label for="auth-confirm">确认密码</label>
+            <input id="auth-confirm" class="inp" type="password" autocomplete="new-password" placeholder="再输入一次密码">
+          </div>
+          <div id="auth-invite-wrap" class="field hidden">
+            <label for="auth-invite">邀请码</label>
+            <input id="auth-invite" class="inp" type="text" autocomplete="off" placeholder="输入注册邀请码">
+          </div>
+          <button id="auth-submit-btn" class="btn btn-pri" type="submit">登录</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 画面 ②：已登录主界面 -->
+    <section id="main-screen" class="hidden">
+      <header class="top-bar">
+        <div class="acct-wrap">
+          <button id="user-pill-btn" class="user-pill" type="button" title="账号菜单">
+            <span id="user-avatar" class="avatar">U</span>
+            <span id="user-pill-name">@user</span>
+            <span class="caret">▾</span>
+          </button>
+          <div id="acct-popover" class="acct-popover hidden">
+            <button id="acct-open-web" class="acct-item" type="button">
+              <svg class="acct-ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+              打开在线书签页
+            </button>
+            <button id="acct-switch-server" class="acct-item" type="button">
+              <svg class="acct-ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
+              切换服务器
+            </button>
+            <button id="acct-change-pwd" class="acct-item" type="button">
+              <svg class="acct-ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+              修改密码
+            </button>
+            <button id="acct-logout" class="acct-item out" type="button">退出登录</button>
+          </div>
+        </div>
+
+        <div class="dev-meta">
+          <span id="browser-badge" class="b-badge">Chrome</span>
+          <button id="device-name-btn" class="device-btn" type="button" title="点击修改设备名">
+            <span id="device-name-text">未命名设备</span>
+            <span class="edit-hint">✎</span>
+          </button>
+          <input id="device-name-input" class="device-input hidden" type="text" maxlength="64" placeholder="输入设备名">
+        </div>
+      </header>
+
+      <nav class="seg" role="tablist">
+        <button id="tab-upload" class="on" type="button" data-tab="upload">⬆ 上传</button>
+        <button id="tab-download" type="button" data-tab="download">⬇ 下载</button>
+      </nav>
+
+      <div id="main-banner" class="banner banner-in-main hidden"></div>
+      <div id="main-perm-box" class="perm-box perm-in-main hidden">
+        <div id="main-perm-text" class="perm-text">需要授予扩展访问同步服务器域名的权限。</div>
+        <button id="btn-grant-perm" class="btn btn-pri perm-btn" type="button">授权访问同步服务器</button>
+      </div>
+
+      <section id="panel-upload" class="bd">
+        <div class="field field-compact">
+          <label for="profile-input">目标档案名（仅你可见）</label>
+          <input id="profile-input" class="inp" type="text" maxlength="64" placeholder="留空默认为「默认」">
+        </div>
+
+        <div id="profile-chips" class="chips">
+          <span class="muted">加载中...</span>
+        </div>
+
+        <div class="stat-card">
+          <div>
+            <div class="k">本机书签</div>
+            <div id="stat-bookmarks" class="v">-- 条</div>
+          </div>
+          <div class="stat-sep"></div>
+          <div>
+            <div class="k">文件夹</div>
+            <div id="stat-folders" class="v">-- 个</div>
+          </div>
+          <div class="stat-sep"></div>
+          <div>
+            <div class="k">目标</div>
+            <div id="stat-target" class="v v-pri">默认</div>
+          </div>
+        </div>
+
+        <button id="btn-upload" class="btn btn-pri btn-upload-top" type="button">⬆ 上传到「默认」</button>
+      </section>
+
+      <section id="panel-download" class="bd hidden">
+        <div id="download-list" class="p-list">
+          <div class="muted">加载中...</div>
+        </div>
+
+        <button id="btn-download" class="btn btn-pri btn-download-top" type="button" disabled>请选择一个档案</button>
+        <div class="hint">覆盖前本机会自动备份（留存最近 5 份）</div>
+
+        <div class="web-link">
+          <button id="btn-open-web" class="btn btn-sec" type="button">
+            <svg class="web-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            <span>打开在线书签页（手机 / 网页只读浏览）</span>
+          </button>
+        </div>
+      </section>
+
+      <footer class="ft">
+        <span id="last-sync-text">上次：暂无记录</span>
+        <button id="diag-toggle" class="link-btn" type="button">诊断 ▾</button>
+      </footer>
+      <div id="diag-panel" class="diag-panel hidden">
+        <div id="diag-body" class="diag-body">加载中...</div>
+      </div>
+    </section>
+  </div>
+
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2 id="modal-title" class="modal-title">确认操作</h2>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-note" class="modal-note"></div>
+      <div class="modal-actions">
+        <button id="modal-cancel" class="btn btn-sec" type="button">取消</button>
+        <button id="modal-confirm" class="btn btn-danger" type="button">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pwd-modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2 class="modal-title">修改登录密码</h2>
+      <div id="pwd-banner" class="banner hidden"></div>
+      <form id="pwd-form">
+        <div class="field">
+          <label for="pwd-current">当前密码</label>
+          <input id="pwd-current" class="inp" type="password" autocomplete="current-password" required>
+        </div>
+        <div class="field">
+          <label for="pwd-new">新密码</label>
+          <input id="pwd-new" class="inp" type="password" autocomplete="new-password" placeholder="至少 6 位" required>
+        </div>
+        <div class="field field-last">
+          <label for="pwd-confirm">确认新密码</label>
+          <input id="pwd-confirm" class="inp" type="password" autocomplete="new-password" required>
+        </div>
+        <div class="modal-actions">
+          <button id="pwd-cancel" class="btn btn-sec" type="button">取消</button>
+          <button id="pwd-confirm-btn" class="btn btn-pri" type="submit">保存密码</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

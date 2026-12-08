@@ -1,0 +1,20 @@
+{
+  "name": "favrelay",
+  "version": "1.0.0",
+  "description": "Transparent open-source multi-user bookmark sync powered by Cloudflare Workers + D1 and MV3 extensions",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev": "npm --prefix worker run dev",
+    "test": "npm run test:worker && npm run test:ext",
+    "test:worker": "npm --prefix worker test",
+    "test:ext": "node --test extension/tests/*.test.mjs",
+    "typecheck": "npm --prefix worker run typecheck",
+    "build:ext": "node scripts/build-extension.mjs",
+    "audit:clean": "node scripts/audit-clean.mjs"
+  }
+}
